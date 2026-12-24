@@ -73,6 +73,7 @@ button:active,.btn:active{opacity:.7}
 <main class="w">
 <section id="s1a" class="theme"></section>
 <section id="s1" class="theme"></section>
+<section id="s6" class="theme"></section>
 <section id="s0" class="theme"></section>
 <div id="rest">
 <section><h2>相続人の一覧</h2><p class="hint">住所がわからない方は、市町村まで、または空欄のままでかまいません。相続人にあたるか迷う方も書いておいてください。事務所で確認します。</p>
@@ -98,7 +99,7 @@ input.done:not(:focus),textarea.done:not(:focus),select.done:not(:focus){backgro
 .badmsg{color:var(--missline);filter:brightness(.8);font-weight:700;font-size:15px;margin-top:6px}
 #poa{margin-top:34px;background:#a5492a;color:#fff;border-radius:14px;padding:20px 16px}#poa p{margin-top:8px}#poa button{background:#fff;color:#8a3515;border-color:#fff;min-height:58px;font-size:18px}#poa img{display:block;width:100%;margin-top:12px;border-radius:4px;background:#fff}#poaMsg{font-weight:700;margin-top:8px}
 .theme{margin-top:20px;padding:20px 16px 22px;background:var(--zone);border-radius:14px}
-.theme .nest{border:0;background:var(--sel);padding:0 8px 8px}.theme .nest>.opt{margin:0 -8px;border:0;background:none!important}.theme .nest>.card{border:0;background:var(--bg)}.theme .nest>.halt{border:2px solid var(--warn);background:#fff}
+.theme .nest{border:0;background:var(--sel);padding:0 8px 8px}.theme .nest>.opt{margin:0 -8px;border:0;background:none!important}.theme .nest>.card{border:0;background:var(--bg)}#s6 .card .f{margin-top:11px}.theme .nest>.halt{border:2px solid var(--warn);background:#fff}
 .sub{margin-top:14px;padding:14px 14px 16px;background:var(--bg);border-radius:12px}.sub>.f:first-child{margin-top:0}.sub>h3{font-size:18px;line-height:1.45}
 @media(max-width:480px){.w{padding:0 12px}.theme:has(.sub){padding-inline:10px}.theme:has(.sub)>h2{padding-inline:6px}}
 #err{margin-top:30px;background:var(--miss);color:#3b2a00;border:2.5px solid var(--missline);border-radius:12px;padding:16px}
@@ -162,7 +163,7 @@ const han=s=>String(s??'').replace(/[０-９]/g,c=>String.fromCharCode(c.charCod
 const D=()=>({e:'令和',y:'',m:'',d:''});
 const heir=()=>({id:'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),rel:'',name:'',age:'',addr:''});
 const prop=()=>({what:'',who:'',x:''});
-const fresh=()=>({zip:'',addr:'',bd:{e:'昭和',y:'',m:'',d:''},job:'',tel:'',will:'',alone:'',agreed:'',cap:'',abs:'',sign:'',docs:'',reply:'',me:'',dn:'',dd:D(),sp:{st:'',name:'',age:'',addr:'',dd:D()},hs:[heir()],reg:[],regx:'',share:'',ky:'',how:'',props:[prop(),prop()],rest:'',restwho:{who:'',x:''}});
+const fresh=()=>({loc:{on:[],o:'',k:'',x:''},zip:'',addr:'',bd:{e:'昭和',y:'',m:'',d:''},job:'',tel:'',will:'',alone:'',agreed:'',cap:'',abs:'',sign:'',docs:'',reply:'',me:'',dn:'',dd:D(),sp:{st:'',name:'',age:'',addr:'',dd:D()},hs:[heir()],reg:[],regx:'',share:'',ky:'',how:'',props:[prop(),prop()],rest:'',restwho:{who:'',x:''}});
 let S=fresh(), gone=null, dirty=true;
 
 /* 日付 */
@@ -215,6 +216,8 @@ const away=()=>needTalk()&&!noTalk()&&S.abs==='いる';
 const halt=t=>`<div class="card halt" role="alert"><p><b>${t}</b></p><p>ご相談は、下の「ご連絡はこちらから」へお願いします。</p></div>`;
 const yn=[['いない','いない'],['いる','いる']], msg=t=>`<p class="note">${t}</p>`;
 function gate(){const x=noTalk()||away();$('rest').hidden=x;$('s4').hidden=!needTalk();if(x)$('out').hidden=true}
+const LOC=[['o','尾道市','町名（わかれば）','例：因島田熊町'],['k','越智郡上島町','地区名（わかれば）','例：弓削、岩城'],['x','その他','市町村名','例：今治市、三原市']];
+const locs=()=>LOC.filter(([k])=>S.loc.on.includes(k)).map(([k,t])=>k==='x'?`その他（${S.loc.x.trim()||NO}）`:t+(S.loc[k].trim()?`（${S.loc[k].trim()}）`:'')).join('、');
 const sub=h=>`<div class="sub">${h}</div>`;
 const R={
 s0:()=>`<h2>はじめに確認させてください</h2>`+sub(radios('will','遺言書はありますか',S.will,[['なし','ない'],['公正','公正証書遺言がある'],['自筆','自筆証書遺言がある','法務局に保管していないものは、家庭裁判所の検認が必要です。別途お打ち合わせします']]))
@@ -226,6 +229,7 @@ s0:()=>`<h2>はじめに確認させてください</h2>`+sub(radios('will','遺
 s5:()=>`<h2>戸籍の取り寄せと、ご連絡</h2>`+radios('docs','不足している戸籍などの取り寄せ',S.docs,[['依頼','事務所に依頼する（有料）'],['自分','依頼しない','ご自身で取り寄せます']])
  +(!soleHeir()?radios('reply','他の相続人から問い合わせがあった場合、お答えしてよいですか',S.reply,[['よい','答えてよい'],['不可','答えてはいけない']]):''),
 s1a:()=>`<h2>ご依頼者様<span style="display:inline-block;font-size:17px">（ご入力されている方）</span></h2>`+text('me','お名前',S.me)+text('zip','郵便番号',S.zip,'例：722-2323',0,'numeric')+area('addr','ご住所',S.addr)+date('bd','生年月日',S.bd)+text('job','ご職業',S.job)+text('tel','電話番号',S.tel,'',0,'tel'),
+s6:()=>`<h2>不動産のある場所</h2><div class="f" role="group" aria-label="不動産のある場所"><p class="hint" style="margin-bottom:8px">当てはまるものを、すべて選んでください。</p><div class="opts">${LOC.map(([k,t,l,ph])=>{const on=S.loc.on.includes(k),o=`<label class="opt"><input type="checkbox" id="loc-${k}" data-loc="${k}"${on?' checked':''}><span>${t}</span></label>`;return on?`<div class="nest">${o}<div class="card" style="padding:1px 14px 14px">${text('loc.'+k,l,S.loc[k],ph)}</div></div>`:o}).join('')}</div></div>`,
 s1:()=>`<h2>亡くなった方</h2>`+text('dn','お名前',S.dn)+date('dd','亡くなった日',S.dd),
 s2:()=>{const p=S.sp;return`<div class="card"><h3>亡くなった方の配偶者</h3>`+`<div class="f"><label for="sp.st">配偶者（夫・妻）は</label><select id="sp.st" data-p="sp.st">${[['','選んでください'],['健在','健在'],['死亡','亡くなっている'],['なし','いない（未婚・離婚など）'],['不明','わからない']].map(([k,t])=>`<option value="${k}"${p.st===k?' selected':''}>${t}</option>`).join('')}</select></div>`
  +(p.st==='健在'?`<div class="two">${text('sp.name','お名前',p.name)}${text('sp.age','年齢',p.age,'',1)}</div>`+area('sp.addr','住所',p.addr,'わからなければ空欄で'):'')
@@ -246,6 +250,7 @@ let chk=false,copyVersion=0;
 function missing(){const m=[],t=(p,l)=>{if(!String(p.split('.').reduce((o,k)=>o?.[k],S)??'').trim())m.push([p,l])},d=(p,l,o)=>{const r=pd(o);if(r.bad)m.push([p,l,'wrong']);else if(!han(o.y)||!han(o.m)||!han(o.d))m.push([p,l])},
   w=(p,l,o)=>{if(!who(o))m.push([p+(o.who==='x'?'.x':'.who'),l])};
   t('me','ご依頼者様のお名前');t('zip','郵便番号');t('addr','ご住所');d('bd','生年月日',S.bd);t('job','ご職業');t('tel','電話番号');t('dn','亡くなった方のお名前');d('dd','亡くなった日',S.dd);
+  if(!S.loc.on.length)m.push(['loc','不動産のある場所']);else if(S.loc.on.includes('x'))t('loc.x','不動産のある場所（その他）');
   t('will','遺言書');if(!hasWill())t('alone','相続人の人数');
   if(needTalk())t('agreed','遺産分割協議');
   if(!noTalk()){t('cap','判断能力に疑問がある方');t('abs','不在者の方');if(!away())t('sign','署名ができない方')}
@@ -254,7 +259,7 @@ function missing(){const m=[],t=(p,l)=>{if(!String(p.split('.').reduce((o,k)=>o?
   if(!regs().length)m.push(['reg','名義を取る人']);
   if(needTalk()){t('ky','協議書');if(S.ky==='事務所'){t('how','不動産の分け方');if(S.how==='個別'){S.props.forEach((o,i)=>{if(i&&!o.what.trim()&&!who(o)&&o.who!=='x')return;t(`props.${i}.what`,`不動産${i+1}`);w(`props.${i}`,`不動産${i+1}を取得する方`,o)});t('rest','上に書いていない不動産');if(S.rest==='人')w('restwho','その他すべてを取得する方',S.restwho)}}}
   t('docs','戸籍の取り寄せ');if(!soleHeir())t('reply','問い合わせへの回答');return m}
-const box=p=>p==='reg'?($('s3').querySelector('.opts')||$('regx').closest('.f')):(document.querySelector(`input[type=radio][name="${p}"]`)||$(p)||$(p+'.y'))?.closest('.f');
+const box=p=>p==='loc'?$('s6').querySelector('.f'):p==='reg'?($('s3').querySelector('.opts')||$('regx').closest('.f')):(document.querySelector(`input[type=radio][name="${p}"]`)||$(p)||$(p+'.y'))?.closest('.f');
 function mark(){document.querySelectorAll('main [data-p]').forEach(e=>{if(e.type==='radio')return;const p=e.dataset.p;e.classList.toggle('done',!!(p.endsWith('.e')?$(p.slice(0,-1)+'y')?.value.trim():e.value.trim()))});
   const l=chk?missing():[],on=new Map(l.map(x=>[box(x[0]),x[2]||'未入力です。']));
   document.querySelectorAll('.bad').forEach(b=>{if(!on.has(b)){b.classList.remove('bad','wrong');b.querySelector(':scope>.badmsg')?.remove()}});
@@ -267,10 +272,11 @@ function live(){mark();const rx=$('regx');if(rx)rx.closest('.f').hidden=!!picks(
 /* 保存 */
 function touch(){dirty=true;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}self.claude?.hot?.snapshot?.(()=>({S}));if(!$('out').hidden){clearTimeout(touch.t);touch.t=setTimeout(make,500)}}
 function put(p,v){const k=p.split('.');let o=S;while(k.length>1)o=o[k.shift()];o[k[0]]=v}
-function merge(s){if(!s||typeof s!=='object')return;const f=fresh();S={...f,...s,bd:{...f.bd,...s.bd},dd:{...f.dd,...s.dd},sp:{...f.sp,...s.sp,dd:{...f.sp.dd,...s.sp?.dd}},restwho:{...f.restwho,...s.restwho}};if(s.mob)S.tel=s.mob;delete S.mob;if(!S.hs?.length)S.hs=[heir()];if(!S.props?.length)S.props=[prop()]}
+function merge(s){if(!s||typeof s!=='object')return;const f=fresh();S={...f,...s,loc:{...f.loc,...s.loc},bd:{...f.bd,...s.bd},dd:{...f.dd,...s.dd},sp:{...f.sp,...s.sp,dd:{...f.sp.dd,...s.sp?.dd}},restwho:{...f.restwho,...s.restwho}};if(s.mob)S.tel=s.mob;delete S.mob;if(!S.hs?.length)S.hs=[heir()];if(!S.props?.length)S.props=[prop()]}
 
 document.addEventListener('input',e=>{const t=e.target,p=t.dataset.p;if(!p||t.type==='radio'||t.tagName==='SELECT')return;put(p,t.value);live();if(/^(hs|sp)\./.test(p))draw('s3','s4');touch()});
 document.addEventListener('change',e=>{const t=e.target,p=t.dataset.p;
+  if(t.dataset.loc){const i=t.dataset.loc;S.loc.on=S.loc.on.filter(x=>x!==i);if(t.checked)S.loc.on.push(i);draw('s6');return touch()}
   if(t.dataset.reg){const i=t.dataset.reg;S.reg=S.reg.filter(x=>x!==i);if(t.checked)S.reg.push(i);live();return touch()}
   if(!p||(t.type!=='radio'&&t.tagName!=='SELECT'))return;put(p,t.value);
   if(/^(will|alone|agreed|cap|abs|sign)$/.test(p))draw('s0','s4','s5');else if(p==='sp.st')draw('s2','s3','s4');else if(/^(ky|how|rest|props|restwho)/.test(p))draw('s4');else if(/rel$/.test(p))draw('s3','s4');else live();touch()});
@@ -290,7 +296,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
     S=fresh();gone=null;chk=false;$('clr').hidden=true;$('out').hidden=true;
     $('pages').replaceChildren();$('subj').textContent='';$('miss').textContent='';
     $('fallback').value='';$('fallback').hidden=true;say('');$('poaMsg').textContent='';
-    draw('s0','s1a','s1','s2','s3','s4','s5');touch();
+    draw('s0','s1a','s1','s6','s2','s3','s4','s5');touch();
     try{localStorage.removeItem(KEY)}catch(e){}
     scrollTo(0,0)
   }
@@ -301,7 +307,7 @@ const NO='未記入';
 function model(){const p=S.sp,m=[],dd=o=>{const r=pd(o);return r.empty?NO:r.txt+(r.bad?'　※日付要確認':'')};
   const a=ageOf(S.bd),age=a?`　${a}歳`:'';
   m.push({h:'ご依頼者様',rows:[['氏名',S.me.trim()||NO],['電話番号',han(S.tel)||NO],['ご住所',(han(S.zip)?'〒'+han(S.zip)+'\n':'')+(S.addr.trim()||NO)],['生年月日',dd(S.bd).replace(/（\d+年）/,'')+age],['ご職業',S.job.trim()||NO]]});
-  m.push({h:'亡くなった方（被相続人）',rows:[['氏名',S.dn.trim()||NO],['亡くなった日',dd(S.dd)]]});
+  m.push({h:'亡くなった方（被相続人）',rows:[['氏名',S.dn.trim()||NO],['亡くなった日',dd(S.dd)],['不動産の所在',locs()||NO]]});
   const c=[['遺言書',{なし:'ない',公正:'公正証書遺言がある',自筆:'自筆証書遺言がある'}[S.will]||NO]];
   if(!hasWill())c.push(['相続人の人数',{複数:'2人以上・わからない','1人':'1人だけ'}[S.alone]||NO]);
   if(needTalk())c.push(['遺産分割協議',{yes:'している（協議済み）',no:'していない'}[S.agreed]||NO]);
@@ -390,7 +396,7 @@ $('cpS').onclick=()=>copy(subj(),'件名をコピーしました。メールの�
 $('cpT').onclick=()=>copy(plain(),'回答をコピーしました。メールの本文に貼り付けて送信してください。',$('cpT'));
 document.querySelectorAll('.mail').forEach(e=>e.textContent=MAIL);
 $('inapp').hidden=!/ Line\//i.test(navigator.userAgent);
-function start(d){try{merge(JSON.parse(localStorage.getItem(KEY)))}catch(e){}if(d?.S)merge(d.S);draw('s0','s1a','s1','s2','s3','s4','s5')}
+function start(d){try{merge(JSON.parse(localStorage.getItem(KEY)))}catch(e){}if(d?.S)merge(d.S);draw('s0','s1a','s1','s6','s2','s3','s4','s5')}
 start(self.claude?.hot?.data);self.claude?.hot?.ready?.(d=>{if(d?.S)start(d)});
 }
 </script>
