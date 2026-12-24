@@ -1,0 +1,8 @@
+# 依頼者の個人情報を誤って登録しないため
+/received/
+依頼内容確認シート*
+*.jpg
+*.jpeg
+.DS_Store
+Thumbs.db
+desktop.ini
