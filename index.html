@@ -211,7 +211,7 @@ const soleHeir=()=>!hasWill()&&S.alone==='1人';
 const needTalk=()=>!hasWill()&&!soleHeir();
 const willNote='遺産分割協議書が必要かどうかは、事務所で遺言書の内容を確認して判断します。';
 const noTalk=()=>needTalk()&&S.agreed==='no';
-const away=()=>!noTalk()&&S.abs==='いる';
+const away=()=>needTalk()&&!noTalk()&&S.abs==='いる';
 const halt=t=>`<div class="card halt" role="alert"><p><b>${t}</b></p><p>ご相談は、下の「ご連絡はこちらから」へお願いします。</p></div>`;
 const yn=[['いない','いない'],['いる','いる']], msg=t=>`<p class="note">${t}</p>`;
 function gate(){const x=noTalk()||away();$('rest').hidden=x;$('s4').hidden=!needTalk();if(x)$('out').hidden=true}
@@ -221,7 +221,7 @@ s0:()=>`<h2>はじめに確認させてください</h2>`+sub(radios('will','遺
  +(hasWill()?msg(willNote):sub(radios('alone','相続人は何人ですか',S.alone,[['複数','2人以上・わからない'],['1人','1人だけ']])))
  +(needTalk()?sub(radios('agreed','遺産分割協議は成立していますか',S.agreed,[['yes','している（協議済み）'],['no','していない（協議していない）']],{no:noTalk()?halt('このままではお手続きは進めることができません。必ず事前に相続人全員の合意を取ってください。'):''},'誰が不動産の名義を取得するかのお話し合いです')):'')
   +(noTalk()?'':sub('<h3>相続人の中に、次の方はいますか</h3>'+radios('cap','判断能力に疑問がある方',S.cap,yn)+(S.cap==='いる'?msg('診断書または情報提供シート（ケアマネージャー作成）をお取り寄せいただく必要があります。このまま先へお進みください。'):'')
-  +radios('abs','不在者（行方不明）の方',S.abs,yn,{いる:away()?halt('ここから先は進めません。不在者財産管理人の選任など、必要な手続きを事務所で確認します。'):''})
+  +radios('abs','不在者（行方不明）の方',S.abs,yn,{いる:away()?halt('ここから先は進めません。不在者財産管理人の選任など、必要な手続きを事務所で確認します。'):''})+(!needTalk()&&S.abs==='いる'?msg('不在者の方について必要な手続きがあるかどうかは、事務所で確認します。このまま先へお進みください。'):'')
   +(away()?'':radios('sign','署名ができない方',S.sign,yn)+(S.sign==='いる'?msg('事務所からご相談します。このまま先へお進みください。'):'')))),
 s5:()=>`<h2>戸籍の取り寄せと、ご連絡</h2>`+radios('docs','不足している戸籍などの取り寄せ',S.docs,[['依頼','事務所に依頼する（有料）'],['自分','依頼しない','ご自身で取り寄せます']])
  +(!soleHeir()?radios('reply','他の相続人から問い合わせがあった場合、お答えしてよいですか',S.reply,[['よい','答えてよい'],['不可','答えてはいけない']]):''),
